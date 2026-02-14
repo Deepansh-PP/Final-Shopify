@@ -1,0 +1,180 @@
+{% comment %}
+  Crimson Product Card - Universal Component
+  Used in: Homepage, Collection pages, Search Results
+  
+  Required variables:
+  - product: The product object
+  
+  Optional variables:
+  - show_quick_add: boolean (default: true)
+  - show_rating: boolean (default: true)
+  - lazy_load: boolean (default: true)
+  - card_index: number (for animation delay)
+{% endcomment %}
+
+{%- liquid
+  assign show_quick_add = show_quick_add | default: true
+  assign show_rating = show_rating | default: true
+  assign lazy_load = lazy_load | default: true
+  assign card_index = card_index | default: 0
+  
+  assign current_variant = product.selected_or_first_available_variant
+  assign compare_at_price = current_variant.compare_at_price
+  assign price = current_variant.price
+  
+  if compare_at_price > price
+    assign on_sale = true
+    assign discount_percent = compare_at_price | minus: price | times: 100.0 | divided_by: compare_at_price | round
+  else
+    assign on_sale = false
+  endif
+  
+  assign is_new = false
+  assign days_since_published = product.published_at | date: '%s' | minus: 'now' | date: '%s' | divided_by: -86400
+  if days_since_published < 30
+    assign is_new = true
+  endif
+  
+  assign is_handcrafted = false
+  for tag in product.tags
+    if tag == 'handcrafted' or tag == 'Handcrafted' or tag == 'handmade' or tag == 'Handmade'
+      assign is_handcrafted = true
+      break
+    endif
+  endfor
+  
+  assign is_express = false
+  for tag in product.tags
+    if tag == 'express' or tag == 'Express' or tag == '30-min' or tag == 'fast-delivery'
+      assign is_express = true
+      break
+    endif
+  endfor
+  
+  assign product_rating = product.metafields.reviews.rating.value | default: nil
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0
+-%}
+
+<article class="crimson-card" data-product-id="{{ product.id }}" data-card-index="{{ card_index }}">
+  {%- comment -%} Image Container {%- endcomment -%}
+  <div class="crimson-card__image">
+    <a href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+      {%- if product.featured_media -%}
+        <img 
+          src="{{ product.featured_media | image_url: width: 600 }}"
+          alt="{{ product.featured_media.alt | escape | default: product.title | escape }}"
+          width="300"
+          height="400"
+          {% if lazy_load %}loading="lazy"{% endif %}
+        >
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+    </a>
+    
+    {%- comment -%} Badges {%- endcomment -%}
+    <div class="crimson-card__badges">
+      {%- if is_new -%}
+        <span class="crimson-badge crimson-badge--new">New</span>
+      {%- endif -%}
+      
+      {%- if is_handcrafted -%}
+        <span class="crimson-badge crimson-badge--handcrafted">Handcrafted</span>
+      {%- endif -%}
+      
+      {%- if on_sale -%}
+        <span class="crimson-badge crimson-badge--sale">{{ discount_percent }}% Off</span>
+      {%- endif -%}
+      
+      {%- if is_express -%}
+        <span class="crimson-badge crimson-badge--express">30 Min</span>
+      {%- endif -%}
+    </div>
+    
+    {%- comment -%} Wishlist Heart {%- endcomment -%}
+    <button 
+      class="crimson-card__wishlist" 
+      data-product-id="{{ product.id }}"
+      data-product-handle="{{ product.handle }}"
+      aria-label="Add to wishlist"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+      </svg>
+    </button>
+    
+    {%- comment -%} Rating Pill {%- endcomment -%}
+    {%- if show_rating and product_rating -%}
+      <div class="crimson-card__rating">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        <span>{{ product_rating }}</span>
+        {%- if rating_count > 0 -%}
+          <small>| {{ rating_count }}</small>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    
+    {%- comment -%} Quick Add Button (Desktop) {%- endcomment -%}
+    {%- if show_quick_add -%}
+      <button 
+        class="crimson-card__quick-add"
+        data-product-id="{{ product.id }}"
+        data-variant-id="{{ current_variant.id }}"
+        {% unless current_variant.available %}disabled{% endunless %}
+      >
+        {%- if current_variant.available -%}
+          Quick Add
+        {%- else -%}
+          Out of Stock
+        {%- endif -%}
+      </button>
+    {%- endif -%}
+  </div>
+  
+  {%- comment -%} Card Content {%- endcomment -%}
+  <div class="crimson-card__content">
+    <a href="{{ product.url }}">
+      {%- comment -%} Brand Name {%- endcomment -%}
+      <p class="crimson-card__brand">
+        {{ product.vendor | default: 'Aona India' }}
+      </p>
+      
+      {%- comment -%} Product Title {%- endcomment -%}
+      <h3 class="crimson-card__title">
+        {{ product.title }}
+      </h3>
+      
+      {%- comment -%} Price {%- endcomment -%}
+      <div class="crimson-card__price">
+        <span class="crimson-card__price-current">
+          {{ price | money }}
+        </span>
+        
+        {%- if on_sale -%}
+          <span class="crimson-card__price-original">
+            {{ compare_at_price | money }}
+          </span>
+          <span class="crimson-card__price-discount">
+            {{ discount_percent }}% OFF
+          </span>
+        {%- endif -%}
+      </div>
+    </a>
+  </div>
+</article>
+
+<script type="application/json" data-product-json>
+  {
+    "id": {{ product.id | json }},
+    "title": {{ product.title | json }},
+    "handle": {{ product.handle | json }},
+    "url": {{ product.url | json }},
+    "price": {{ price | json }},
+    "compare_at_price": {{ compare_at_price | default: 0 | json }},
+    "image": {{ product.featured_media | image_url: width: 600 | json }},
+    "available": {{ current_variant.available | json }},
+    "variant_id": {{ current_variant.id | json }}
+  }
+</script>

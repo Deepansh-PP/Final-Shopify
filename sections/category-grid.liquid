@@ -1,0 +1,209 @@
+{% comment %}
+  AONA Category Grid
+  "Shop by Category" with image cards
+{% endcomment %}
+
+<section class="category-grid-section">
+  <div class="category-grid-header">
+    <h2 class="grid-title">{{ section.settings.title | default: "Shop by Category" }}</h2>
+    <p class="grid-subtitle">{{ section.settings.subtitle | default: "Explore our curated collections" }}</p>
+  </div>
+
+  <div class="category-grid">
+    {% for block in section.blocks %}
+      <a href="{{ block.settings.link | default: '#' }}" class="category-card" {{ block.shopify_attributes }}>
+        <div class="card-image-wrapper">
+          {% if block.settings.image != blank %}
+            <img src="{{ block.settings.image | image_url: width: 400 }}" alt="{{ block.settings.title }}" class="card-image">
+          {% else %}
+            {{ 'collection-1' | placeholder_svg_tag: 'card-image' }}
+          {% endif %}
+          <div class="card-overlay"></div>
+          <div class="card-content">
+            <h3 class="card-title">{{ block.settings.title }}</h3>
+            <p class="card-count">{{ block.settings.product_count }}+ Products</p>
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<style>
+.category-grid-section {
+  padding: 40px 16px;
+  background: white;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.category-grid-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.grid-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  color: #1A1A1A;
+  margin-bottom: 8px;
+}
+
+.grid-subtitle {
+  font-size: 14px;
+  color: #666;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.category-card {
+  text-decoration: none;
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+
+.category-card:active {
+  transform: scale(0.97);
+}
+
+/* First card spans full width */
+.category-card:first-child {
+  grid-column: 1 / -1;
+}
+
+.card-image-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+/* Full-width card has different aspect ratio */
+.category-card:first-child .card-image-wrapper {
+  aspect-ratio: 16 / 9;
+}
+
+.card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.category-card:hover .card-image {
+  transform: scale(1.05);
+}
+
+.card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0) 100%);
+}
+
+.card-content {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  color: white;
+  z-index: 1;
+}
+
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.card-count {
+  font-size: 12px;
+  opacity: 0.9;
+}
+</style>
+
+{% schema %}
+{
+  "name": "Category Grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Shop by Category"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Explore our curated collections"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Category Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Category Title",
+          "default": "Category Name"
+        },
+        {
+          "type": "text",
+          "id": "product_count",
+          "label": "Product Count",
+          "default": "120"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Category Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Category Grid",
+      "blocks": [
+        {
+          "type": "category",
+          "settings": {
+            "title": "Brass Collection",
+            "product_count": "120"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Resin Art",
+            "product_count": "85"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Handwoven Rugs",
+            "product_count": "45"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

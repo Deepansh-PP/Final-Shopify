@@ -1,0 +1,253 @@
+{% comment %}
+  AONA Login Drawer
+  Slide-out side drawer for mobile-first login experience.
+{% endcomment %}
+
+<div id="login-drawer" class="login-drawer" aria-hidden="true">
+  <div class="login-drawer__overlay" data-close-drawer></div>
+  <div class="login-drawer__content">
+    
+    <!-- Drawer Header -->
+    <div class="login-drawer__header">
+      <span class="login-drawer__title">LOGIN / SIGN UP</span>
+      <button class="login-drawer__close" data-close-drawer aria-label="Close">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div class="login-drawer__body">
+      <h2 class="login-welcome-text">Welcome to Aona</h2>
+      <p class="login-subtext">Enter your details to continue shopping</p>
+
+      <form action="{{ routes.account_login_url }}" method="post" class="login-form">
+        <div class="form-group">
+          <input type="email" name="customer[email]" placeholder="Phone Number or Email" class="login-input" required>
+        </div>
+
+        <button type="submit" class="login-btn-continue">
+          Continue
+        </button>
+      </form>
+
+      <div class="login-divider">
+        <span>or continue with</span>
+      </div>
+
+      <div class="social-login-buttons">
+        <button class="social-btn google" onclick="window.location.href='{{ routes.account_login_url }}'">
+          <svg width="20" height="20" viewBox="0 0 24 24" class="social-icon">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.24-1.18-.6z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          Google
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Drawer Container */
+  .login-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    visibility: hidden;
+    transition: visibility 0.3s;
+  }
+
+  .login-drawer[aria-hidden="false"] {
+    visibility: visible;
+  }
+
+  /* Overlay */
+  .login-drawer__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .login-drawer[aria-hidden="false"] .login-drawer__overlay {
+    opacity: 1;
+  }
+
+  /* Content (Slide Out) */
+  .login-drawer__content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 85%;
+    max-width: 400px;
+    background: #fff;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 2px 0 12px rgba(0,0,0,0.1);
+  }
+
+  .login-drawer[aria-hidden="false"] .login-drawer__content {
+    transform: translateX(0);
+  }
+
+  /* Header */
+  .login-drawer__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .login-drawer__title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #888;
+    text-transform: uppercase;
+  }
+
+  .login-drawer__close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: #333;
+  }
+
+  /* Body */
+  .login-drawer__body {
+    padding: 30px 20px;
+    flex: 1;
+  }
+
+  .login-welcome-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: #6B0F1A;
+    margin-bottom: 10px;
+  }
+
+  .login-subtext {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 30px;
+  }
+
+  /* Form */
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .login-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .login-input:focus {
+    border-color: #6B0F1A;
+  }
+
+  .login-btn-continue {
+    width: 100%;
+    background: #6B0F1A;
+    color: white;
+    border: none;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .login-btn-continue:hover {
+    background: #500b13;
+  }
+
+  /* Divider */
+  .login-divider {
+    position: relative;
+    text-align: center;
+    margin: 30px 0;
+  }
+
+  .login-divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #eee;
+  }
+
+  .login-divider span {
+    position: relative;
+    background: #fff;
+    padding: 0 10px;
+    color: #888;
+    font-size: 12px;
+  }
+
+  /* Social Buttons */
+  .social-login-buttons {
+    display: flex;
+    gap: 16px;
+  }
+
+  .social-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    background: #fff;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .social-btn:hover {
+    background: #f9f9f9;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const drawer = document.getElementById('login-drawer');
+    if (!drawer) return;
+    
+    const closeBtns = drawer.querySelectorAll('[data-close-drawer]');
+    
+    window.openLoginDrawer = () => {
+      drawer.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    };
+
+    const closeDrawer = () => {
+      drawer.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    };
+
+    closeBtns.forEach(btn => btn.addEventListener('click', closeDrawer));
+    window.addEventListener('open-login-drawer', window.openLoginDrawer);
+  });
+</script>

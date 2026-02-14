@@ -1,0 +1,333 @@
+{%- comment -%}
+  AONA INDIA - Main Product Section (PDP)
+  Myntra-Style Product Detail Page with:
+  - Swipeable Image Gallery with Dots
+  - Brand, Title, Price, Rating
+  - Coupon Box with Dashed Border
+  - Pincode Delivery Checker
+  - Sticky Footer: Wishlist (40%) + Add to Bag (60%)
+{%- endcomment -%}
+
+{%- liquid
+  assign product_form_id = 'product-form-' | append: section.id
+  assign current_variant = product.selected_or_first_available_variant
+  assign featured_image = product.featured_image
+  assign compare_at_price = current_variant.compare_at_price
+  assign price = current_variant.price
+  assign on_sale = false
+  assign discount_percentage = 0
+
+  if compare_at_price > price
+    assign on_sale = true
+    assign savings = compare_at_price | minus: price
+    assign discount_percentage = savings | times: 100 | divided_by: compare_at_price
+  endif
+-%}
+
+<div class="product-page page-pdp">
+  <!-- Back Button (Fixed) -->
+  <a href="{{ routes.root_url }}" class="header-icon" style="position: fixed; top: 12px; left: 12px; z-index: 50; width: 40px; height: 40px; background: white; border-radius: 50%; box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+  </a>
+
+  <!-- Share Button (Fixed) -->
+  <button class="header-icon" style="position: fixed; top: 12px; right: 12px; z-index: 50; width: 40px; height: 40px; background: white; border-radius: 50%; box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center;" onclick="navigator.share ? navigator.share({title: '{{ product.title | escape }}', url: window.location.href}) : null">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="18" cy="5" r="3"/>
+      <circle cx="6" cy="12" r="3"/>
+      <circle cx="18" cy="19" r="3"/>
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+    </svg>
+  </button>
+
+  <!-- Image Gallery -->
+  <div class="product-gallery" data-product-gallery style="position: relative;">
+    <div class="gallery-images aspect-4-5" style="position: relative; overflow: hidden;">
+      {%- for image in product.images -%}
+        <div 
+          class="gallery-image" 
+          data-gallery-image="{{ forloop.index0 }}"
+          style="{% unless forloop.first %}position: absolute; top: 0; left: 0; right: 0; bottom: 0; opacity: 0;{% endunless %} transition: opacity 0.3s ease;"
+        >
+          <img 
+            src="{{ image | image_url: width: 800 }}"
+            alt="{{ image.alt | default: product.title }}"
+            width="800"
+            height="1000"
+            loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+            style="width: 100%; height: 100%; object-fit: cover;"
+          >
+        </div>
+      {%- endfor -%}
+    </div>
+
+    <!-- Gallery Dots -->
+    {%- if product.images.size > 1 -%}
+      <div class="slider-dots" style="position: absolute; bottom: 16px; left: 0; right: 0;">
+        {%- for image in product.images -%}
+          <button 
+            class="slider-dot {% if forloop.first %}active{% endif %}" 
+            data-gallery-dot="{{ forloop.index0 }}"
+          ></button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <!-- Product Info -->
+  <div class="product-info p-4 bg-white">
+    <!-- Brand -->
+    <p class="text-sm font-semibold text-muted uppercase tracking-wide">
+      {{ product.vendor }}
+    </p>
+
+    <!-- Title -->
+    <h1 class="font-heading text-xl font-semibold text-primary mt-1">
+      {{ product.title }}
+    </h1>
+
+    <!-- Rating -->
+    {%- assign rating = product.metafields.reviews.rating.value | default: nil -%}
+    {%- assign rating_count = product.metafields.reviews.rating_count.value | default: nil -%}
+    {%- if rating -%}
+      <div class="flex items-center gap-2 mt-2">
+        <div class="flex items-center gap-1" style="background: var(--color-success); color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700;">
+          <span>{{ rating | round: 1 }}</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+          </svg>
+        </div>
+        <span class="text-sm text-muted">
+          {{ rating_count | default: 0 }} Ratings
+        </span>
+      </div>
+    {%- endif -%}
+
+    <!-- Divider -->
+    <div class="divider-line my-4"></div>
+
+    <!-- Price -->
+    <div class="flex items-baseline gap-3">
+      <span class="price-large">
+        {{ price | money }}
+      </span>
+      {%- if on_sale -%}
+        <span class="text-base text-muted" style="text-decoration: line-through;">
+          MRP {{ compare_at_price | money }}
+        </span>
+        <span class="text-base font-semibold text-red">
+          ({{ discount_percentage | round }}% OFF)
+        </span>
+      {%- endif -%}
+    </div>
+    <p class="text-xs text-muted mt-1">
+      {{ 'products.product.price.tax_included' | t }}
+    </p>
+
+    <!-- Coupon Box -->
+    {%- if section.settings.coupon_code != blank -%}
+      <div class="coupon-box mt-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="coupon-code">Use Code: {{ section.settings.coupon_code }}</p>
+            <p class="text-xs text-muted mt-1">{{ section.settings.coupon_description }}</p>
+          </div>
+          <button class="text-sm font-semibold text-red" onclick="copyCoupon('{{ section.settings.coupon_code }}')">
+            Copy
+          </button>
+        </div>
+      </div>
+    {%- endif -%}
+
+    <!-- Divider -->
+    <div class="divider-line my-4"></div>
+
+    <!-- Delivery Check -->
+    <div data-pincode-form>
+      <h3 class="text-sm font-bold text-primary mb-2 uppercase tracking-wide">
+        {{ 'products.product.delivery.title' | t }}
+      </h3>
+      <div class="flex gap-2">
+        <div style="flex: 1; position: relative;">
+          <input 
+            type="text" 
+            class="input"
+            placeholder="{{ 'products.product.delivery.enter_pincode' | t }}"
+            maxlength="6"
+          >
+        </div>
+        <button class="text-sm font-semibold text-red px-4" data-pincode-check>
+          {{ 'products.product.delivery.check' | t }}
+        </button>
+      </div>
+      <div data-pincode-result class="mt-3"></div>
+    </div>
+
+    <!-- Divider -->
+    <div class="divider-line my-4"></div>
+
+    <!-- Product Description -->
+    <div class="product-description">
+      <h3 class="text-sm font-bold text-primary mb-3 uppercase tracking-wide">
+        Product Details
+      </h3>
+      <div class="text-sm text-secondary" style="line-height: 1.6;">
+        {{ product.description }}
+      </div>
+    </div>
+
+    <!-- Variant Selector -->
+    {%- unless product.has_only_default_variant -%}
+      <div class="divider-line my-4"></div>
+      <variant-radios class="variant-selector" data-section="{{ section.id }}" data-url="{{ product.url }}">
+        {%- for option in product.options_with_values -%}
+          <fieldset class="js product-form__input mb-4" style="border:0; padding:0; margin-bottom: 1rem;">
+            <legend class="text-sm font-bold text-primary uppercase tracking-wide mb-2">
+              {{ option.name }}
+            </legend>
+            <div class="flex gap-2" style="flex-wrap: wrap;">
+              {%- for value in option.values -%}
+                <input type="radio" id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
+                      name="{{ option.name }}"
+                      value="{{ value | escape }}"
+                      form="{{ product_form_id }}"
+                      {% if option.selected_value == value %}checked{% endif %}
+                      class="visually-hidden"
+                      style="position: absolute; opacity: 0; width: 0; height: 0;"
+                >
+                <label for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
+                      class="btn-sm btn-secondary cursor-pointer"
+                      style="border: 1px solid var(--color-border); padding: 8px 16px; border-radius: 4px; transition: all 0.2s;"
+                >
+                  {{ value }}
+                </label>
+              {%- endfor -%}
+            </div>
+          </fieldset>
+        {%- endfor -%}
+        <script type="application/json">
+          {{ product.variants | json }}
+        </script>
+      </variant-radios>
+    {%- endunless -%}
+
+    <!-- Trust Badges -->
+    <div class="trust-badges flex flex-wrap gap-4 my-4 p-3 bg-gray-50 rounded">
+      <div class="flex items-center gap-2">
+         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-primary"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+         <span class="text-xs font-semibold">Secure Checkout</span>
+      </div>
+      <div class="flex items-center gap-2">
+         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-primary"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+         <span class="text-xs font-semibold">Authentic Products</span>
+      </div>
+       <div class="flex items-center gap-2">
+         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-primary"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+         <span class="text-xs font-semibold">Fast Shipping</span>
+      </div>
+    </div>
+
+    <div class="product-main-actions mt-6 pt-4 border-t border-gray-100">
+      
+      {%- form 'product', product, id: product_form_id, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+          
+        
+        <div class="product-form__buttons">
+          <button
+            type="submit"
+            name="add"
+            class="main-add-to-cart-btn product-form__submit btn btn-primary w-full mb-3"
+            {% if product.selected_or_first_available_variant.available == false %}disabled{% endif %}
+            style="width: 100%; padding: 14px; background: #880015; color: white; border-radius: 8px; font-weight: 600; text-transform: uppercase; cursor: pointer; transition: background 0.2s;"
+          >
+            <span>
+              {%- if product.selected_or_first_available_variant.available -%}
+                {{ 'products.product.add_to_cart' | t }}
+              {%- else -%}
+                {{ 'products.product.sold_out' | t }}
+              {%- endif -%}
+            </span>
+            <div class="loading-overlay__spinner hidden">
+              <svg aria-hidden="true" focusable="false" role="presentation" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+                <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+              </svg>
+            </div>
+          </button>
+          {%- if product.selected_or_first_available_variant.available -%}
+            {{ form | payment_button }}
+          {%- endif -%}
+        </div>
+      {%- endform -%}
+    </div>
+  </div>
+
+  <!-- Spacer for sticky footer -->
+  <div style="height: 80px;"></div>
+
+  <!-- Sticky Footer Actions -->
+  <div class="sticky-product-footer">
+    <!-- Wishlist Button (40%) -->
+    <button 
+      class="btn btn-secondary btn-wishlist"
+      data-wishlist-toggle
+      data-product-id="{{ product.id }}"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+      </svg>
+      {{ 'products.product.wishlist' | t }}
+    </button>
+
+    <!-- Add to Bag Button (60%) -->
+    <button 
+      class="btn btn-primary btn-add-to-cart"
+      type="submit"
+      form="{{ product_form_id }}"
+      {% if product.selected_or_first_available_variant.available == false %}disabled{% endif %}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      {%- if product.selected_or_first_available_variant.available -%}
+        {{ 'products.product.add_to_cart' | t }}
+      {%- else -%}
+        {{ 'products.product.sold_out' | t }}
+      {%- endif -%}
+    </button>
+  </div>
+</div>
+
+<script type="application/json" id="product-json">
+  {{ product | json }}
+</script>
+
+{% schema %}
+{
+  "name": "Product Page",
+  "tag": "section",
+  "class": "section-main-product",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Coupon"
+    },
+    {
+      "type": "text",
+      "id": "coupon_code",
+      "label": "Coupon Code",
+      "default": "AONA10"
+    },
+    {
+      "type": "text",
+      "id": "coupon_description",
+      "label": "Coupon Description",
+      "default": "Get 10% extra off on first order"
+    }
+  ]
+}
+{% endschema %}

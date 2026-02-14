@@ -1,0 +1,157 @@
+{%- comment -%}
+  Collection Circles - Auto-scrolling category navigation
+  Using Category Stories styling
+{%- endcomment -%}
+
+<section class="collection-circles section-padding">
+  <div class="collection-circles__wrapper">
+<div class="collection-circles__track" data-auto-scroll>
+      {% for block in section.blocks %}
+        <a href="{{ block.settings.link }}" class="story-item" {{ block.shopify_attributes }}>
+          <div class="story-ring">
+            <div class="story-image-wrap">
+              {% if block.settings.image %}
+                <img src="{{ block.settings.image | image_url: width: 200 }}" alt="{{ block.settings.title | escape }}" class="story-image" loading="lazy">
+              {% else %}
+                <div class="story-placeholder">{{ block.settings.title | slice: 0 }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <span class="story-title">{{ block.settings.title }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<style>
+  .collection-circles {
+    padding: 20px 0;
+    overflow: hidden;
+    background: var(--color-bg-white);
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .collection-circles__wrapper {
+    overflow: hidden;
+  }
+  .collection-circles__track {
+    display: flex;
+    gap: 16px;
+    animation: scroll-circles 15s linear infinite;
+    width: fit-content;
+    padding-left: 16px;
+  }
+  .collection-circles__track:hover {
+    animation-play-state: paused;
+  }
+  
+  .story-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 72px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .story-ring {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    padding: 2px;
+    background: linear-gradient(45deg, var(--color-gold, #D4AF37), var(--color-royal-red, #880015));
+    position: relative;
+    transition: transform 0.2s ease;
+  }
+
+  .story-item:hover .story-ring {
+    transform: scale(1.05);
+  }
+
+  .story-image-wrap {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid white;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .story-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .story-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0f0f0;
+    color: #333;
+    font-weight: 600;
+  }
+
+  .story-title {
+    font-size: 11px;
+    color: var(--color-text-primary, #333);
+    text-align: center;
+    max-width: 80px;
+    line-height: 1.2;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @keyframes scroll-circles {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-33.333%); }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Collection Circles",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Brass"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Circles",
+      "blocks": [
+        { "type": "collection", "settings": { "title": "Brass" } },
+        { "type": "collection", "settings": { "title": "Idols" } },
+        { "type": "collection", "settings": { "title": "Copper" } },
+        { "type": "collection", "settings": { "title": "Bronze" } },
+        { "type": "collection", "settings": { "title": "Silver" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,489 @@
+{%- comment -%}
+  AONA INDIA - Mobile Header (Fixed Position)
+  Logo left, Search center, Wishlist + Profile right
+{%- endcomment -%}
+
+<!-- Header Spacer to prevent content from going under fixed header -->
+<div class="header-spacer"></div>
+
+{% render 'login-drawer' %}
+
+<header class="site-header" id="site-header">
+  <div class="header-inner">
+    <!-- Logo / Back Arrow Logic -->
+    {% if request.page_type == 'index' %}
+      <a href="{{ routes.root_url }}" class="header-logo">
+        {%- if settings.logo != blank -%}
+          <img src="{{ settings.logo | image_url: width: 120 }}" alt="{{ shop.name }}" class="logo-img">
+        {%- else -%}
+          <span class="logo-text logo-text--full">AONA</span>
+          <span class="logo-text logo-text--mono">A<span class="logo-dot">•</span></span>
+        {%- endif -%}
+      </a>
+    {% else %}
+      <a href="javascript:history.back()" class="header-back-arrow" aria-label="Go Back">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </a>
+    {% endif %}
+
+    <!-- Search Center -->
+    <div class="header-search{% if template.name == 'search' %} header-search--hidden{% endif %}">
+      <form action="{{ routes.search_url }}" method="get" class="search-form">
+        <div class="search-input-wrapper">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+          <input 
+            type="search" 
+            name="q" 
+            placeholder="" 
+            class="search-input"
+            autocomplete="off"
+            id="header-search-input"
+          >
+          <span class="search-animated-placeholder" aria-hidden="true">
+            Search “<span id="animated-search-term">Brass Ganesha</span>”
+          </span>
+          <input type="hidden" name="type" value="product">
+        </div>
+      </form>
+      
+      <!-- Search Suggestions Dropdown -->
+      <div class="search-suggestions" id="header-search-suggestions">
+        <div class="suggestions-header">
+          <span class="suggestions-title">Popular Searches</span>
+        </div>
+        <div class="suggestions-list">
+          <a href="{{ routes.search_url }}?q=Brass Krishna&type=product" class="suggestion-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Brass Krishna</span>
+          </a>
+          <a href="{{ routes.search_url }}?q=Copper Ganesha&type=product" class="suggestion-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Copper Ganesha</span>
+          </a>
+          <a href="{{ routes.search_url }}?q=Resin Horse&type=product" class="suggestion-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Resin Horse</span>
+          </a>
+          <a href="{{ routes.search_url }}?q=Wall Art&type=product" class="suggestion-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Wall Art</span>
+          </a>
+          <a href="{{ routes.search_url }}?q=Brass Buddha&type=product" class="suggestion-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Brass Buddha</span>
+          </a>
+          <a href="{{ routes.search_url }}?q=Metal Lamps&type=product" class="suggestion-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Metal Lamps</span>
+          </a>
+          <a href="{{ routes.search_url }}?q=Home Decor&type=product" class="suggestion-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Home Decor</span>
+          </a>
+          <a href="{{ routes.search_url }}?q=Antique Statue&type=product" class="suggestion-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Antique Statue</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Icons -->
+    <div class="header-actions">
+      <!-- Wishlist -->
+      <a href="/pages/wishlist" class="header-icon wishlist-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        <span class="wishlist-count" id="wishlist-count" style="display: none;">0</span>
+      </a>
+
+      <!-- Profile -->
+      {% if customer %}
+        <a href="{{ routes.account_url | default: '/account' }}" class="header-icon profile-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </a>
+      {% else %}
+        <button type="button" class="header-icon profile-icon" onclick="window.openLoginDrawer()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<style>
+/* Header Spacer - prevents content from going under fixed header */
+.header-spacer {
+  height: 56px;
+}
+
+@media (max-width: 480px) {
+  .header-spacer {
+    height: 52px;
+  }
+}
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.header-logo, .header-back-arrow {
+  flex-shrink: 0;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1A1A1A;
+}
+
+.header-back-arrow {
+  width: 32px;
+  height: 32px;
+}
+
+.logo-img {
+  height: 32px;
+  width: auto;
+}
+
+.logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #880015;
+  letter-spacing: 2px;
+}
+
+.logo-text--mono {
+  display: none;
+  font-size: 26px;
+  letter-spacing: 0;
+}
+
+.logo-dot {
+  color: #D4AF37;
+  font-size: 20px;
+  margin-left: 2px;
+}
+
+@media (max-width: 480px) {
+  .logo-text--full {
+    display: none;
+  }
+
+  .logo-text--mono {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+.header-search {
+  flex: 1;
+  position: relative;
+  max-width: 500px;
+}
+
+.header-search--hidden {
+  display: none;
+}
+
+.search-form {
+  width: 100%;
+}
+
+.search-input-wrapper {
+  display: flex;
+  align-items: center;
+  background: #F5F5F6;
+  border-radius: 8px;
+  padding: 0 12px;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.search-input-wrapper:focus-within {
+  border-color: #880015;
+  background: white;
+  box-shadow: 0 4px 12px rgba(136,0,21,0.1);
+}
+
+.search-icon {
+  color: #888;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 10px 8px;
+  font-size: 14px;
+  outline: none;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.search-input::placeholder {
+  color: transparent;
+}
+
+.search-animated-placeholder {
+  position: absolute;
+  left: 44px;
+  right: 12px;
+  font-size: 14px;
+  color: #999;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.search-animated-placeholder.is-fading {
+  opacity: 0;
+}
+
+.search-input:focus + .search-animated-placeholder,
+.search-input:not(:placeholder-shown) + .search-animated-placeholder {
+  opacity: 0;
+}
+
+/* Search Suggestions */
+.search-suggestions {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  z-index: 1001;
+  overflow: hidden;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.search-suggestions.active {
+  display: block;
+}
+
+.suggestions-header {
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.suggestions-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.suggestions-list {
+  padding: 8px 0;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  color: #1A1A1A;
+  text-decoration: none;
+  font-size: 14px;
+  transition: background 0.2s ease;
+}
+
+.suggestion-item:hover {
+  background: #FFF5F5;
+}
+
+.suggestion-item svg {
+  color: #880015;
+  flex-shrink: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.header-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #1A1A1A;
+  transition: all 0.2s ease;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.header-icon:hover {
+  background: #F5F5F6;
+  color: #880015;
+}
+
+.wishlist-count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  background: #880015;
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+  .header-inner {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  
+  .logo-text {
+    font-size: 20px;
+  }
+  
+  .header-icon {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .header-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .search-input {
+    font-size: 13px;
+    padding: 8px 6px;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .header-inner {
+    padding: 12px 24px;
+  }
+  
+  .header-search {
+    max-width: 600px;
+  }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.getElementById('header-search-input');
+  const suggestions = document.getElementById('header-search-suggestions');
+  const placeholders = [
+    'Search "Brass Ganesha"',
+    'Search "Resin Horse"',
+    'Search "Wall Art"',
+    'Search "Buddha Statue"',
+    'Search "Copper Decor"',
+    'Search "Home Decor"'
+  ];
+  let placeholderIndex = 0;
+
+  const animatedSpan = document.getElementById('animated-search-term');
+  const animatedWrapper = document.querySelector('.search-animated-placeholder');
+  if (animatedSpan && animatedWrapper) {
+    animatedSpan.textContent = placeholders[0].replace('Search "', '').replace('"', '');
+    setInterval(() => {
+      placeholderIndex = (placeholderIndex + 1) % placeholders.length;
+      animatedWrapper.classList.add('is-fading');
+      setTimeout(() => {
+        animatedSpan.textContent = placeholders[placeholderIndex].replace('Search "', '').replace('"', '');
+        animatedWrapper.classList.remove('is-fading');
+      }, 600);
+    }, 3200);
+  }
+
+  if (searchInput && suggestions) {
+    searchInput.addEventListener('focus', function() {
+      suggestions.classList.add('active');
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.header-search')) {
+        suggestions.classList.remove('active');
+      }
+    });
+
+    searchInput.addEventListener('input', function() {
+      const query = this.value.toLowerCase().trim();
+      const items = suggestions.querySelectorAll('.suggestion-item');
+
+      items.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        if (query === '' || text.includes(query)) {
+          item.style.display = 'flex';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+  }
+});
+</script>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    }
+  ]
+}
+{% endschema %}
